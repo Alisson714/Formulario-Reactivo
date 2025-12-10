@@ -1,0 +1,638 @@
+<div class="container">
+  <div class="form-header">
+    <h1>📋 Registro de Empleado</h1>
+    <p class="subtitle">Complete todos los campos requeridos para registrar un nuevo empleado</p>
+    
+    <!-- Progress Bar -->
+    <div class="progress-container">
+      <div class="progress-bar" [style.width.%]="formProgress"></div>
+    </div>
+    <p class="progress-text">Progreso: {{ formProgress }}%</p>
+  </div>
+
+  <!-- Mensaje de éxito -->
+  <div *ngIf="success" class="success-message">
+    <div class="success-content">
+      <span class="success-icon">✅</span>
+      <div>
+        <h3>¡Empleado registrado exitosamente!</h3>
+        <p>Los datos del empleado han sido guardados correctamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="errorMessage" class="error-alert">
+    <div class="error-content">
+      <span class="error-icon">❌</span>
+      <div>
+        <h3>Error al registrar empleado</h3>
+        <p>{{ errorMessage }}</p>
+      </div>
+    </div>
+  </div>
+
+  <form [formGroup]="employeeForm" (ngSubmit)="onSubmit()" [class.loading]="loading">
+    
+    <!-- SECCIÓN 1: DATOS PERSONALES -->
+    <div class="form-section" formGroupName="datosPersonales">
+      <h2 class="section-title">👤 Datos Personales</h2>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nombre">Nombre *</label>
+          <input 
+            type="text" 
+            id="nombre" 
+            formControlName="nombre"
+            placeholder="Ej: Juan"
+            [class.invalid]="employeeForm.get('datosPersonales.nombre')?.invalid && 
+                              (employeeForm.get('datosPersonales.nombre')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosPersonales.nombre')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="apellido">Apellido *</label>
+          <input 
+            type="text" 
+            id="apellido" 
+            formControlName="apellido"
+            placeholder="Ej: Pérez"
+            [class.invalid]="employeeForm.get('datosPersonales.apellido')?.invalid && 
+                              (employeeForm.get('datosPersonales.apellido')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosPersonales.apellido')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fechaNacimiento">Fecha de Nacimiento *</label>
+          <input 
+            type="date" 
+            id="fechaNacimiento" 
+            formControlName="fechaNacimiento"
+            [class.invalid]="employeeForm.get('datosPersonales.fechaNacimiento')?.invalid && 
+                              (employeeForm.get('datosPersonales.fechaNacimiento')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosPersonales.fechaNacimiento')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="dni">DNI/Cédula *</label>
+          <input 
+            type="text" 
+            id="dni" 
+            formControlName="dni"
+            placeholder="12345678"
+            maxlength="10"
+            [class.invalid]="employeeForm.get('datosPersonales.dni')?.invalid && 
+                              (employeeForm.get('datosPersonales.dni')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosPersonales.dni')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="genero">Género *</label>
+          <select 
+            id="genero" 
+            formControlName="genero"
+            [class.invalid]="employeeForm.get('datosPersonales.genero')?.invalid && 
+                              (employeeForm.get('datosPersonales.genero')?.touched || submitted)">
+            <option value="">Seleccione...</option>
+            <option *ngFor="let genero of generos" [value]="genero">{{ genero }}</option>
+          </select>
+          <app-field-error 
+            [control]="employeeForm.get('datosPersonales.genero')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="estadoCivil">Estado Civil *</label>
+          <select 
+            id="estadoCivil" 
+            formControlName="estadoCivil"
+            [class.invalid]="employeeForm.get('datosPersonales.estadoCivil')?.invalid && 
+                              (employeeForm.get('datosPersonales.estadoCivil')?.touched || submitted)">
+            <option value="">Seleccione...</option>
+            <option *ngFor="let estado of estadosCiviles" [value]="estado">{{ estado }}</option>
+          </select>
+          <app-field-error 
+            [control]="employeeForm.get('datosPersonales.estadoCivil')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: CONTACTO -->
+    <div class="form-section" formGroupName="contacto">
+      <h2 class="section-title">📧 Información de Contacto</h2>
+      
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="email">Email *</label>
+          <input 
+            type="email" 
+            id="email" 
+            formControlName="email"
+            placeholder="ejemplo@correo.com"
+            [class.invalid]="employeeForm.get('contacto.email')?.invalid && 
+                              (employeeForm.get('contacto.email')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('contacto.email')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="telefono">Teléfono *</label>
+          <input 
+            type="tel" 
+            id="telefono" 
+            formControlName="telefono"
+            placeholder="1234567890"
+            [class.invalid]="employeeForm.get('contacto.telefono')?.invalid && 
+                              (employeeForm.get('contacto.telefono')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('contacto.telefono')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="celular">Celular (Opcional)</label>
+          <input 
+            type="tel" 
+            id="celular" 
+            formControlName="celular"
+            placeholder="1234567890"
+            [class.invalid]="employeeForm.get('contacto.celular')?.invalid && 
+                              (employeeForm.get('contacto.celular')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('contacto.celular')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: DIRECCIÓN -->
+    <div class="form-section" formGroupName="direccion">
+      <h2 class="section-title">🏠 Dirección</h2>
+      
+      <div class="form-row">
+        <div class="form-group" style="flex: 2;">
+          <label for="calle">Calle *</label>
+          <input 
+            type="text" 
+            id="calle" 
+            formControlName="calle"
+            placeholder="Nombre de la calle"
+            [class.invalid]="employeeForm.get('direccion.calle')?.invalid && 
+                              (employeeForm.get('direccion.calle')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('direccion.calle')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group" style="flex: 1;">
+          <label for="numero">Número *</label>
+          <input 
+            type="text" 
+            id="numero" 
+            formControlName="numero"
+            placeholder="123"
+            [class.invalid]="employeeForm.get('direccion.numero')?.invalid && 
+                              (employeeForm.get('direccion.numero')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('direccion.numero')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="ciudad">Ciudad *</label>
+          <input 
+            type="text" 
+            id="ciudad" 
+            formControlName="ciudad"
+            placeholder="Nombre de la ciudad"
+            [class.invalid]="employeeForm.get('direccion.ciudad')?.invalid && 
+                              (employeeForm.get('direccion.ciudad')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('direccion.ciudad')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="provincia">Provincia *</label>
+          <input 
+            type="text" 
+            id="provincia" 
+            formControlName="provincia"
+            placeholder="Nombre de la provincia"
+            [class.invalid]="employeeForm.get('direccion.provincia')?.invalid && 
+                              (employeeForm.get('direccion.provincia')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('direccion.provincia')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="codigoPostal">Código Postal *</label>
+          <input 
+            type="text" 
+            id="codigoPostal" 
+            formControlName="codigoPostal"
+            placeholder="1234"
+            maxlength="6"
+            [class.invalid]="employeeForm.get('direccion.codigoPostal')?.invalid && 
+                              (employeeForm.get('direccion.codigoPostal')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('direccion.codigoPostal')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4: DATOS LABORALES -->
+    <div class="form-section" formGroupName="datosLaborales">
+      <h2 class="section-title">💼 Datos Laborales</h2>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tipoContrato">Tipo de Contrato *</label>
+          <select 
+            id="tipoContrato" 
+            formControlName="tipoContrato"
+            [class.invalid]="employeeForm.get('datosLaborales.tipoContrato')?.invalid && 
+                              (employeeForm.get('datosLaborales.tipoContrato')?.touched || submitted)">
+            <option value="">Seleccione...</option>
+            <option *ngFor="let tipo of tiposContrato" [value]="tipo">{{ tipo }}</option>
+          </select>
+          <app-field-error 
+            [control]="employeeForm.get('datosLaborales.tipoContrato')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="cargo">Cargo *</label>
+          <input 
+            type="text" 
+            id="cargo" 
+            formControlName="cargo"
+            placeholder="Ej: Desarrollador Frontend"
+            [class.invalid]="employeeForm.get('datosLaborales.cargo')?.invalid && 
+                              (employeeForm.get('datosLaborales.cargo')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosLaborales.cargo')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="departamento">Departamento *</label>
+          <select 
+            id="departamento" 
+            formControlName="departamento"
+            [class.invalid]="employeeForm.get('datosLaborales.departamento')?.invalid && 
+                              (employeeForm.get('datosLaborales.departamento')?.touched || submitted)">
+            <option value="">Seleccione...</option>
+            <option *ngFor="let dept of departamentos" [value]="dept">{{ dept }}</option>
+          </select>
+          <app-field-error 
+            [control]="employeeForm.get('datosLaborales.departamento')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fechaIngreso">Fecha de Ingreso *</label>
+          <input 
+            type="date" 
+            id="fechaIngreso" 
+            formControlName="fechaIngreso"
+            [class.invalid]="employeeForm.get('datosLaborales.fechaIngreso')?.invalid && 
+                              (employeeForm.get('datosLaborales.fechaIngreso')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosLaborales.fechaIngreso')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group">
+          <label for="salario">Salario Mensual *</label>
+          <input 
+            type="number" 
+            id="salario" 
+            formControlName="salario"
+            placeholder="5000"
+            min="0"
+            [class.invalid]="employeeForm.get('datosLaborales.salario')?.invalid && 
+                              (employeeForm.get('datosLaborales.salario')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosLaborales.salario')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group" *ngIf="showContratoField('horasSemanales')">
+          <label for="horasSemanales">Horas Semanales *</label>
+          <input 
+            type="number" 
+            id="horasSemanales" 
+            formControlName="horasSemanales"
+            placeholder="20"
+            min="10"
+            max="30"
+            [class.invalid]="employeeForm.get('datosLaborales.horasSemanales')?.invalid && 
+                              (employeeForm.get('datosLaborales.horasSemanales')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosLaborales.horasSemanales')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+
+        <div class="form-group" *ngIf="showContratoField('proyectoAsignado')">
+          <label for="proyectoAsignado">Proyecto Asignado *</label>
+          <input 
+            type="text" 
+            id="proyectoAsignado" 
+            formControlName="proyectoAsignado"
+            placeholder="Nombre del proyecto"
+            [class.invalid]="employeeForm.get('datosLaborales.proyectoAsignado')?.invalid && 
+                              (employeeForm.get('datosLaborales.proyectoAsignado')?.touched || submitted)">
+          <app-field-error 
+            [control]="employeeForm.get('datosLaborales.proyectoAsignado')" 
+            [submitted]="submitted">
+          </app-field-error>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5: EXPERIENCIAS LABORALES -->
+    <div class="form-section">
+      <div class="section-header">
+        <h2 class="section-title">💼 Experiencias Laborales</h2>
+        <button type="button" class="btn-add" (click)="addExperiencia()">+ Agregar Experiencia</button>
+      </div>
+
+      <div formArrayName="experiencias" *ngIf="experiencias.length === 0" class="empty-state">
+        <p>No hay experiencias agregadas. Haga clic en "Agregar Experiencia" para comenzar.</p>
+      </div>
+
+      <div formArrayName="experiencias">
+        <div *ngFor="let experiencia of experiencias.controls; let i = index" 
+             [formGroupName]="i" 
+             class="experience-card">
+          <div class="card-header">
+            <h3>Experiencia {{ i + 1 }}</h3>
+            <button type="button" class="btn-remove" (click)="removeExperiencia(i)">×</button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label [for]="'empresa-' + i">Empresa *</label>
+              <input 
+                type="text" 
+                [id]="'empresa-' + i" 
+                formControlName="empresa"
+                placeholder="Nombre de la empresa"
+                [class.invalid]="experiencias.at(i).get('empresa')?.invalid && 
+                                  (experiencias.at(i).get('empresa')?.touched || submitted)">
+              <app-field-error 
+                [control]="experiencias.at(i).get('empresa')" 
+                [submitted]="submitted">
+              </app-field-error>
+            </div>
+
+            <div class="form-group">
+              <label [for]="'cargo-exp-' + i">Cargo *</label>
+              <input 
+                type="text" 
+                [id]="'cargo-exp-' + i" 
+                formControlName="cargo"
+                placeholder="Cargo desempeñado"
+                [class.invalid]="experiencias.at(i).get('cargo')?.invalid && 
+                                  (experiencias.at(i).get('cargo')?.touched || submitted)">
+              <app-field-error 
+                [control]="experiencias.at(i).get('cargo')" 
+                [submitted]="submitted">
+              </app-field-error>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label [for]="'fechaInicio-' + i">Fecha de Inicio *</label>
+              <input 
+                type="date" 
+                [id]="'fechaInicio-' + i" 
+                formControlName="fechaInicio"
+                [class.invalid]="experiencias.at(i).get('fechaInicio')?.invalid && 
+                                  (experiencias.at(i).get('fechaInicio')?.touched || submitted)">
+              <app-field-error 
+                [control]="experiencias.at(i).get('fechaInicio')" 
+                [submitted]="submitted">
+              </app-field-error>
+            </div>
+
+            <div class="form-group" *ngIf="!experiencias.at(i).get('actualmenteTrabajoAqui')?.value">
+              <label [for]="'fechaFin-' + i">Fecha de Fin</label>
+              <input 
+                type="date" 
+                [id]="'fechaFin-' + i" 
+                formControlName="fechaFin"
+                [class.invalid]="experiencias.at(i).get('fechaFin')?.invalid && 
+                                  (experiencias.at(i).get('fechaFin')?.touched || submitted)">
+              <app-field-error 
+                [control]="experiencias.at(i).get('fechaFin')" 
+                [submitted]="submitted">
+              </app-field-error>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group full-width">
+              <label [for]="'descripcion-' + i">Descripción</label>
+              <textarea 
+                [id]="'descripcion-' + i" 
+                formControlName="descripcion"
+                placeholder="Descripción de responsabilidades y logros..."
+                rows="3"
+                maxlength="500"
+                [class.invalid]="experiencias.at(i).get('descripcion')?.invalid && 
+                                  (experiencias.at(i).get('descripcion')?.touched || submitted)">
+              </textarea>
+              <app-field-error 
+                [control]="experiencias.at(i).get('descripcion')" 
+                [submitted]="submitted">
+              </app-field-error>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input 
+                  type="checkbox" 
+                  formControlName="actualmenteTrabajoAqui">
+                <span>Trabajo actualmente aquí</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 6: HABILIDADES -->
+    <div class="form-section">
+      <div class="section-header">
+        <h2 class="section-title">🎯 Habilidades</h2>
+        <button type="button" class="btn-add" (click)="addHabilidad()">+ Agregar Habilidad</button>
+      </div>
+
+      <div formArrayName="habilidades">
+        <div *ngFor="let habilidad of habilidades.controls; let i = index" 
+             [formGroupName]="i" 
+             class="skill-row">
+          <div class="form-group" style="flex: 2;">
+            <label [for]="'habilidad-nombre-' + i">Habilidad *</label>
+            <input 
+              type="text" 
+              [id]="'habilidad-nombre-' + i" 
+              formControlName="nombre"
+              placeholder="Ej: JavaScript, Python, etc."
+              [class.invalid]="habilidades.at(i).get('nombre')?.invalid && 
+                                (habilidades.at(i).get('nombre')?.touched || submitted)">
+            <app-field-error 
+              [control]="habilidades.at(i).get('nombre')" 
+              [submitted]="submitted">
+            </app-field-error>
+          </div>
+
+          <div class="form-group" style="flex: 1;">
+            <label [for]="'habilidad-nivel-' + i">Nivel *</label>
+            <select 
+              [id]="'habilidad-nivel-' + i" 
+              formControlName="nivel"
+              [class.invalid]="habilidades.at(i).get('nivel')?.invalid && 
+                                (habilidades.at(i).get('nivel')?.touched || submitted)">
+              <option value="">Seleccione...</option>
+              <option *ngFor="let nivel of nivelesHabilidad" [value]="nivel">{{ nivel }}</option>
+            </select>
+            <app-field-error 
+              [control]="habilidades.at(i).get('nivel')" 
+              [submitted]="submitted">
+            </app-field-error>
+          </div>
+
+          <div class="skill-actions">
+            <button 
+              type="button" 
+              class="btn-remove-small" 
+              (click)="removeHabilidad(i)"
+              [disabled]="habilidades.length === 1">
+              ×
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 7: DOCUMENTOS -->
+    <div class="form-section" formGroupName="documentos">
+      <h2 class="section-title">📄 Documentos</h2>
+      
+      <div class="checkbox-group">
+        <label class="checkbox-label">
+          <input 
+            type="checkbox" 
+            formControlName="curriculum">
+          <span>Currículum Vitae *</span>
+        </label>
+        <app-field-error 
+          [control]="employeeForm.get('documentos.curriculum')" 
+          [submitted]="submitted">
+        </app-field-error>
+
+        <label class="checkbox-label">
+          <input 
+            type="checkbox" 
+            formControlName="certificadoEstudios">
+          <span>Certificado de Estudios</span>
+        </label>
+
+        <label class="checkbox-label">
+          <input 
+            type="checkbox" 
+            formControlName="certificadoSalud">
+          <span>Certificado de Salud *</span>
+        </label>
+        <app-field-error 
+          [control]="employeeForm.get('documentos.certificadoSalud')" 
+          [submitted]="submitted">
+        </app-field-error>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 8: TÉRMINOS -->
+    <div class="form-section">
+      <h2 class="section-title">📝 Términos y Condiciones</h2>
+      
+      <div class="checkbox-group">
+        <label class="checkbox-label">
+          <input 
+            type="checkbox" 
+            formControlName="aceptaTerminos">
+          <span>Acepto los términos y condiciones *</span>
+        </label>
+        <app-field-error 
+          [control]="employeeForm.get('aceptaTerminos')" 
+          [submitted]="submitted">
+        </app-field-error>
+      </div>
+    </div>
+
+    <!-- BOTONES DE ACCIÓN -->
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="resetForm()" [disabled]="loading">
+        Limpiar Formulario
+      </button>
+      <button type="submit" class="btn-primary" [disabled]="loading || employeeForm.pending || success">
+        <span *ngIf="loading" class="button-content">
+          <span class="spinner-small">🔄</span>
+          Guardando...
+        </span>
+        <span *ngIf="!loading" class="button-content">
+          {{ employeeForm.pending ? 'Verificando...' : 'Registrar Empleado' }}
+        </span>
+      </button>
+    </div>
+  </form>
+</div>
+
